@@ -24,7 +24,7 @@ const copy = [
   { title: 'Portfolio, version three.', note: 'Merged on 2 May.' },
   { title: 'Small projects, with AI.', note: 'Ideas into working code, faster.' },
   { title: 'New certificates.', note: 'More learning, now on paper.' },
-  { title: 'Off to Bombay with the team.', note: 'Travelled for onsite work with a client.' },
+  { title: 'Off to Bombay with the team.', note: 'Travelled onsite for a company project.' },
   { title: 'Legacy migration.', note: 'Moving older modules to Struts 7 at work.' },
   { title: 'Secure sign-in.', note: 'OAuth2 and role-based access at work.' },
   { title: 'POS backend, new portfolio.', note: 'The portfolio was merged on the 3rd. The backend took ten days.' },
