@@ -2,11 +2,11 @@
  * The stripes. One path per screen, described by a few points in 0–1 screen space, sampled
  * to a fixed number of points so any path can flow into any other.
  */
-import { load, maxMonth, months } from './story.js';
+import { months } from './story.js';
 
 export const INK = '#1a1038';
 export const PAPER = '#f7f4ff';
-const C = { cobalt: '#2b3bff', red: '#ff4d24', sun: '#ffc21f', pink: '#ff9fcf', sky: '#8ed2ff', green: '#00704a', ink: INK, paper: PAPER };
+const C = { cobalt: '#2b3bff', red: '#ff4d24', sun: '#ffc21f', pink: '#ff9fcf', sky: '#8ed2ff', green: '#00704a', violet: '#5b22c9', mint: '#7be3b4', ink: INK, paper: PAPER };
 
 const SAMPLES = 160;
 
@@ -61,28 +61,21 @@ export function stripes(xy, thickness, count, draw) {
 
 /* ---- Paths ---------------------------------------------------------------
    `tall` is used on portrait screens, `wide` on landscape. `size` is the full
-   thickness as a fraction of the shorter side. */
+   thickness as a fraction of the shorter side. `still` stops the idle drift on
+   screens where something is attached to the stripes. */
 
-export const chartBox = { left: 0.09, right: 0.91, top: 0.44, bottom: 0.8 };
+const maxMonth = Math.max(...months.map((m) => m.commits));
+export const chartBox = { left: 0.09, right: 0.91, top: 0.36, bottom: 0.56 };
 export const chartPoint = (i) => [
   chartBox.left + ((chartBox.right - chartBox.left) * i) / 11,
   chartBox.bottom - (chartBox.bottom - chartBox.top) * (months[i].commits / maxMonth),
 ];
-const chart = months.map((_, i) => chartPoint(i));
 
-export const routeStops = {
-  tall: [[0.16, 0.86], [0.16, 0.71], [0.16, 0.56], [0.16, 0.41]],
-  wide: [[0.14, 0.74], [0.37, 0.67], [0.6, 0.57], [0.83, 0.45]],
-};
+/** Where the stripes end: at the plane's tail, and at the plug. */
+export const tail = { tall: [0.4, 0.27], wide: [0.7, 0.36] };
+export const plug = { tall: [0.16, 0.32], wide: [0.55, 0.5] };
 
 const both = (points) => ({ tall: points, wide: points });
-/** A gentle wave across the screen; neighbouring months swing opposite ways. */
-const wave = (y, amp, phase) => Array.from({ length: 15 }, (_, i) => {
-  const x = -0.2 + i * 0.1;
-  return [x, y + amp * Math.sin(x * 7.5 + phase)];
-});
-export const monthLine = { tall: 0.45, wide: 0.5 };
-const monthPath = (i) => ({ tall: wave(monthLine.tall, 0.016, i * Math.PI), wide: wave(monthLine.wide, 0.022, i * Math.PI) });
 
 /**
  * The opening loop-the-loop: a true circle, entered and left along curves that relax toward the
@@ -119,37 +112,36 @@ const themes = {
   cobalt: { bg: C.cobalt, fg: PAPER, colors: [C.sky, C.paper, C.pink, C.red] },
   red: { bg: C.red, fg: INK, colors: [C.sun, C.pink, C.paper, C.cobalt] },
   green: { bg: C.green, fg: PAPER, colors: [C.sun, C.paper, C.pink, C.sky] },
+  violet: { bg: C.violet, fg: PAPER, colors: [C.sun, C.pink, C.paper, C.sky] },
+  mint: { bg: C.mint, fg: INK, colors: [C.cobalt, C.paper, C.red, C.sun] },
   ink: { bg: INK, fg: PAPER, colors: [C.cobalt, C.sky, C.pink, C.sun] },
   paper: { bg: PAPER, fg: INK, colors: [C.cobalt, C.sky, C.pink, C.red] },
 };
 
-const monthThemes = ['sky', 'pink', 'sun', 'cobalt', 'pink', 'green', 'sky', 'red', 'cobalt', 'sun', 'green', 'sky'];
+/** Boards that stand on a level belt of stripes. */
+const belt = { size: 0.13, still: true, tall: [[-0.15, 0.5], [0.3, 0.5], [0.7, 0.5], [1.15, 0.5]], wide: [[-0.1, 0.86], [0.3, 0.86], [0.7, 0.86], [1.1, 0.86]] };
 
 export const looks = {
   intro: { theme: 'cobalt', path: loop },
-  // Runs level behind the counter, then climbs away
-  total: { theme: 'red', size: 0.17, tall: [[-0.4, 0.4], [0, 0.4], [0.5, 0.4], [0.86, 0.385], [1.2, 0.28], [1.5, 0.1]], wide: [[-0.2, 0.4], [0.2, 0.4], [0.5, 0.4], [0.68, 0.38], [0.86, 0.22], [1.1, -0.15]] },
-  quiz: { theme: 'pink', size: 0.26, tall: [[-0.3, 0.98], [0.2, 0.92], [0.7, 0.96], [1.3, 0.84]], wide: [[1.2, 0.1], [0.95, 0.35], [0.88, 0.7], [0.72, 1.2]] },
-  shape: { theme: 'ink', size: 0.045, still: true, ...both(chart) },
-  teaser: { theme: 'ink', size: 0.085, ...both(chart) },
-  board: { theme: 'ink', size: 0.05, still: true, ...both([[-0.1, 0.975], [0.3, 0.975], [0.7, 0.975], [1.1, 0.975]]) },
-  streak: { theme: 'cobalt', size: 0.12, tall: [[-0.2, 0.93], [0.3, 0.96], [0.7, 0.92], [1.2, 0.95]], wide: [[-0.1, 0.93], [0.3, 0.97], [0.7, 0.92], [1.1, 0.97]] },
-  merges: { theme: 'sun', size: 0.2, tall: [[-0.3, 1.02], [0.3, 0.95], [0.75, 0.9], [1.3, 0.72]], wide: [[0.6, 1.3], [0.76, 0.92], [0.92, 0.62], [1.2, 0.3]] },
-  stack: { theme: 'green', size: 0.18, tall: [[-0.3, 0.9], [0.25, 0.95], [0.7, 0.9], [1.3, 0.97]], wide: [[1.25, 0.1], [0.99, 0.35], [0.9, 0.7], [0.78, 1.25]] },
-  built: { theme: 'paper', size: 0.3, tall: [[-0.3, 0.99], [0.2, 0.93], [0.7, 0.98], [1.3, 0.86]], wide: [[1.25, 0], [0.98, 0.25], [0.88, 0.62], [0.74, 1.25]] },
-  hard: { theme: 'red', size: 0.3, tall: [[1.35, 0.78], [0.8, 0.92], [0.3, 0.9], [-0.3, 1.02]], wide: [[0.62, 1.25], [0.8, 0.75], [0.92, 0.35], [1.2, -0.05]] },
-  skills: { theme: 'sky', size: 0.24, tall: [[-0.3, 0.86], [0.3, 0.92], [0.7, 0.86], [1.3, 0.94]], wide: [[1.25, 0.35], [0.98, 0.5], [0.85, 0.8], [0.66, 1.25]] },
-  ai: {
-    theme: 'ink', size: 0.07, still: true,
-    tall: [[0.16, 1.2], ...routeStops.tall, [0.3, 0.3], [0.75, 0.27], [1.2, 0.18]],
-    wide: [[-0.1, 0.77], ...routeStops.wide, [1.1, 0.27]],
-  },
-  next: { theme: 'pink', size: 0.42, tall: [[-0.4, 1.04], [0.3, 0.93], [0.8, 0.76], [1.4, 0.4]], wide: [[0.3, 1.3], [0.62, 0.95], [0.86, 0.5], [1.12, -0.3]] },
+  january: { theme: 'violet', size: 0.36, tall: [[-0.4, 0.44], [0.2, 0.38], [0.7, 0.24], [1.4, 0.2]], wide: [[0.45, 1.3], [0.62, 0.75], [0.84, 0.4], [1.1, -0.3]] },
+  february: { theme: 'sun', ...belt },
+  march: { theme: 'red', size: 0.4, tall: [[-0.4, 0.2], [0.2, 0.26], [0.7, 0.4], [1.4, 0.42]], wide: [[0.4, -0.3], [0.62, 0.25], [0.8, 0.6], [1.2, 0.85]] },
+  april: { theme: 'cobalt', size: 0.13, still: true, tall: [[-0.5, 0.12], [-0.15, 0.2], [0, 0.31], plug.tall], wide: [[0.28, -0.3], [0.4, 0.14], [0.46, 0.44], plug.wide] },
+  may: { theme: 'pink', size: 0.4, tall: [[-0.4, 0.14], [0.2, 0.24], [0.7, 0.38], [1.4, 0.4]], wide: [[0.4, 1.3], [0.62, 0.85], [0.85, 0.5], [1.2, 0.05]] },
+  june: { theme: 'mint', size: 0.34, tall: [[-0.4, 0.4], [0.2, 0.18], [0.7, 0.42], [1.4, 0.2]], wide: [[0.46, -0.3], [0.66, 0.2], [0.74, 0.66], [1.15, 1.1]] },
+  july: { theme: 'paper', size: 0.36, tall: [[-0.4, 0.42], [0.2, 0.36], [0.7, 0.22], [1.4, 0.2]], wide: [[0.45, 1.3], [0.62, 0.75], [0.84, 0.4], [1.1, -0.3]] },
+  quiz: { theme: 'pink', size: 0.26, tall: [[-0.3, 1.02], [0.2, 0.96], [0.7, 1], [1.3, 0.88]], wide: [[1.2, 0.1], [0.95, 0.35], [0.88, 0.7], [0.72, 1.2]] },
+  august: { theme: 'sky', size: 0.15, still: true, tall: [[-0.5, 0.36], [-0.2, 0.35], [0.1, 0.33], tail.tall], wide: [[0.42, 1.3], [0.475, 0.8], [0.545, 0.53], tail.wide] },
+  september: { theme: 'violet', ...belt },
+  october: { theme: 'ink', size: 0.36, tall: [[-0.4, 0.1], [0.2, 0.2], [0.65, 0.42], [1.4, 0.36]], wide: [[0.4, -0.3], [0.6, 0.25], [0.85, 0.7], [1.15, 1.3]] },
+  november: { theme: 'green', size: 0.34, tall: [[-0.4, 0.46], [0.15, 0.36], [0.7, 0.3], [1.4, 0.12]], wide: [[0.42, 1.3], [0.6, 0.8], [0.82, 0.5], [1.2, 0.3]] },
+  december: { theme: 'sun', size: 0.38, tall: [[-0.4, 0.46], [0.2, 0.42], [0.7, 0.28], [1.4, 0.02]], wide: [[0.4, 1.3], [0.62, 0.8], [0.85, 0.45], [1.2, 0.1]] },
+  log: { theme: 'ink', size: 0.045, still: true, ...both(months.map((_, i) => chartPoint(i))) },
+  next: { theme: 'red', size: 0.42, tall: [[-0.4, 1.04], [0.3, 0.93], [0.8, 0.76], [1.4, 0.4]], wide: [[0.3, 1.3], [0.62, 0.95], [0.86, 0.5], [1.12, -0.3]] },
   pass: { theme: 'cobalt', size: 0.5, tall: [[-0.4, 0.8], [0.25, 0.7], [0.7, 0.53], [1.4, 0.35]], wide: [[-0.15, 0.9], [0.3, 0.68], [0.7, 0.4], [1.15, 0.1]] },
+  // The homepage card
+  teaser: { theme: 'ink', size: 0.15, tall: [[-0.4, 0.74], [0, 0.68], [0.3, 0.6], [0.5, 0.5]], wide: [[-0.1, 1.15], [0.3, 0.92], [0.55, 0.66], [0.7, 0.46]] },
 };
-months.forEach((m, i) => {
-  looks[m.id] = { theme: monthThemes[i], byHeight: true, size: 0.055 + 0.125 * load(m), ...monthPath(i) };
-});
 
 export const themeOf = (id) => themes[looks[id].theme];
 export const isWide = (w, h) => w > h;
@@ -162,7 +154,7 @@ export function geometry(id, w, h) {
   }
   return {
     xy: sample(isWide(w, h) ? look.wide : look.tall, w, h),
-    thickness: look.size * (look.byHeight ? h : Math.min(w, h)),
+    thickness: look.size * Math.min(w, h),
     still: Boolean(look.still),
   };
 }

@@ -102,7 +102,8 @@ export function useStage(canvasRef, live) {
 
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.033, (now - last) / 1000 || 0.016);
+      const passed = Math.min(0.5, (now - last) / 1000 || 0.016); // the story clock keeps real time on slow frames
+      const dt = Math.min(0.033, passed); // the springs need small steps
       last = now;
       const l = live.current;
       const stopped = l.paused || l.holding;
@@ -129,7 +130,7 @@ export function useStage(canvasRef, live) {
       dirty = false;
 
       if (l.ms && !stopped) {
-        l.elapsed += dt * 1000;
+        l.elapsed += passed * 1000;
         l.onTick(Math.min(1, l.elapsed / l.ms));
         if (l.elapsed >= l.ms) {
           l.elapsed = 0;

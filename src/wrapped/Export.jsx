@@ -12,12 +12,12 @@ const FORMATS = {
 export function Export({ format }) {
   const { width, height, ids } = FORMATS[format];
   return ids.map((id) => {
-    const { Scene } = slides.find((s) => s.id === id);
+    const { Scene, month } = slides.find((s) => s.id === id);
     const { bg, fg } = themeOf(id);
     return (
       <section key={id} className="page" style={{ width, height, '--bg': bg, '--fg': fg }}>
         <RibbonSvg id={id} width={width} height={height} className="stage" />
-        <div className="content"><Scene still wide={isWide(width, height)} /></div>
+        <div className="content"><Scene still month={month} wide={isWide(width, height)} /></div>
       </section>
     );
   });

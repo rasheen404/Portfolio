@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { Icon } from '../components/ui/Icon.jsx';
 import { themeOf } from './ribbon.js';
 import { slides } from './slides.jsx';
-import { activeDays, aiStops, built, challenges, commits, fmt, mergeRequests, months, repositories, skills, streak, throughLabel, year } from './story.js';
+import { activeDays, commits, fmt, months, streak, throughLabel, year } from './story.js';
 import { useStage } from './useStage.js';
 
 const media = (query) => ({
@@ -52,7 +52,7 @@ export default function Wrapped() {
   const contentRef = useRef(null);
   const barsRef = useRef(null);
   const press = useRef(null);
-  const live = useRef({ id: 'intro', prevId: 'intro', nextId: 'total', drag: 0, elapsed: 0, holding: false });
+  const live = useRef({ id: 'intro', prevId: 'intro', nextId: 'january', drag: 0, elapsed: 0, holding: false });
 
   const go = useCallback((i) => show(clamp(i)), []);
   const step = useCallback((by) => {
@@ -156,8 +156,6 @@ export default function Wrapped() {
   const extra = {
     intro: { onStart: () => go(1) },
     quiz: { guess, onGuess: setGuess, onDone: () => go(index + 1) },
-    shape: { guess },
-    ai: { wide },
     pass: {
       actions: (
         <div className="actions">
@@ -168,12 +166,13 @@ export default function Wrapped() {
         </div>
       ),
     },
-  }[slide.id] ?? (slide.month && { month: slide.month, onPick: (m) => go(slides.findIndex((s) => s.id === m)) });
+  }[slide.id] ?? (slide.month && { month: slide.month, wide, onPick: (m) => go(slides.findIndex((s) => s.id === m)) });
 
   return (
     <>
       <main
         className="wrapped"
+        data-paused={paused || undefined}
         style={{ '--bg': theme.bg, '--fg': theme.fg }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -185,7 +184,7 @@ export default function Wrapped() {
         <canvas ref={canvasRef} className="stage" aria-hidden="true" />
 
         <section className="content" ref={contentRef} aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}: ${slide.label}`}>
-          {/* Months share one instance, so the board flips from one count to the next */}
+          {/* Months share one instance, so the board flips from one to the next */}
           <Scene key={slide.month ? 'month' : slide.id} {...extra} />
         </section>
 
@@ -212,13 +211,8 @@ export default function Wrapped() {
       {/* The whole story as text, for screen readers, search engines and anyone without JavaScript */}
       <section className="sr-only" aria-label="Text version">
         <h2>{year} in text</h2>
-        <p>
-          {fmt(commits)} commits through {throughLabel} {year}, on {activeDays} active days, across {repositories} repositories.
-          {' '}{mergeRequests.opened} pull and merge requests opened, {mergeRequests.merged} merged. Longest streak: {streak.length} days.
-        </p>
-        <ul>{months.map((m) => <li key={m.id}>{m.name}: {m.commits} commits. {m.title} {m.note} {m.shipped}</li>)}</ul>
-        <ul>{[...built, ...challenges].map((b) => <li key={b.name}>{b.name}: {b.text}</li>)}</ul>
-        <p>Skills unlocked: {skills.join(', ')}. AI journey: {aiStops.join(', ')}.</p>
+        <ul>{months.map((m) => <li key={m.id}>{m.name}: {m.title} {m.note}</li>)}</ul>
+        <p>{fmt(commits)} commits through {throughLabel} {year}, on {activeDays} active days. Longest streak: {streak} days.</p>
       </section>
     </>
   );

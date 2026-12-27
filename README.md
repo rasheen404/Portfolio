@@ -61,10 +61,11 @@ A full-screen annual recap, built as a second Vite page with its own styles. The
 from `WrappedTeaser.jsx`.
 
 ```
-src/wrapped/story.js     all copy. Fill in months[].shipped and goals here
+src/wrapped/story.js     all copy. Monthly highlights and goals live here
 src/wrapped/activity.js  commit counts, generated from the private export
+src/wrapped/art.jsx      the illustrations, one per month
 src/wrapped/ribbon.js    the stripes: one path and colour theme per screen
-src/wrapped/slides.jsx   running order, timings, and the ten PDF pages
+src/wrapped/slides.jsx   running order, timings, and the PDF pages
 ```
 
 ```bash

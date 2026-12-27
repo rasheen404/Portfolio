@@ -19,6 +19,15 @@
 .wrapped-card__line--tall {
   display: none;
 }
+.wrapped-card__plane {
+  position: absolute;
+  left: 70%;
+  top: 46%;
+  width: 300px;
+  margin: -78px 0 0 -32px;
+  transform-origin: 32px 78px;
+  transform: rotate(-30deg);
+}
 .wrapped-card__title {
   position: relative;
   color: inherit;
@@ -56,6 +65,13 @@
 @media (max-width: 699.98px) {
   .wrapped-card {
     height: 480px;
+  }
+  .wrapped-card__plane {
+    left: 50%;
+    top: 50%;
+    width: 180px;
+    margin: -47px 0 0 -19px;
+    transform-origin: 19px 47px;
   }
   .wrapped-card__line--wide {
     display: none;

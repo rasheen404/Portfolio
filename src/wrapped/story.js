@@ -1,45 +1,34 @@
 /**
- * Everything the Wrapped page says, and the figures derived from activity.js.
+ * Everything the Wrapped page says. The commit figures come from activity.js.
  *
  * TO PERSONALISE:
- *   - months[].shipped : one line on what you delivered that month. Shown on the month's
- *                        screen when filled in, hidden when empty.
- *   - goals            : up to four goals for next year, e.g. ['Cloud certification'].
- * Keep client names, internal project names and ticket numbers out of both.
+ *   - copy  : one headline and one detail per month. The pictures are in art.jsx.
+ *   - goals : two to four goals for next year.
+ * Keep client names, internal project names and ticket numbers out.
  * After editing, run `npm run wrapped:export` to refresh the PDF and share images.
  */
-import { commits, daily, languages, mergeRequests, repositories, through, year } from './activity.js';
-
-const nf = new Intl.NumberFormat('en-US');
-export const fmt = (n) => nf.format(n);
+import { commits, daily, languages, through, year } from './activity.js';
 
 export const goals = [];
 
-const flat = daily.flat();
-export const activeDays = flat.filter(Boolean).length;
-export const trackedDays = flat.length;
-export { commits, daily, mergeRequests, repositories, through, year };
+export { commits, daily, year };
+export const fmt = (n) => new Intl.NumberFormat('en-US').format(n);
 
 const LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const throughDate = new Date(`${through}T00:00:00Z`);
-export const throughLabel = `${throughDate.getUTCDate()} ${LONG[throughDate.getUTCMonth()]}`;
-
-const december = daily[11].filter(Boolean);
-const decemberPace = (december.reduce((a, b) => a + b, 0) / december.length).toFixed(1);
 
 const copy = [
-  { title: 'Wheels up.', note: 'The quietest month of the year. The busiest day was the 20th, with 10 commits.', remark: 'Wheels up', shipped: '' },
-  { title: '27 days in a row.', note: 'A commit on every day from 2 to 28 February.', remark: '27-day streak', shipped: '' },
-  { title: 'Steady cruising.', note: 'At least one commit on 25 days, and never more than 13 in a day.', remark: '25 active days', shipped: '' },
-  { title: 'Commit number 500.', note: 'It landed on the 30th. The biggest day was the 6th, with 19 commits.', remark: 'Commit 500', shipped: '' },
-  { title: 'Portfolio, version three.', note: 'Merged on 2 May. One Saturday later, 18 commits in a day.', remark: 'Portfolio v3', shipped: '' },
-  { title: 'Halfway, at 723.', note: 'A lighter month: 85 commits across 23 days.', remark: 'Halfway, at 723', shipped: '' },
-  { title: '13 days without a gap.', note: 'From 3 to 15 July, peaking at 15 commits on the 10th.', remark: '13-day streak', shipped: '' },
-  { title: '35 commits in one day.', note: 'Saturday 22 August was the biggest day of the year.', remark: 'Biggest day: 35', shipped: '' },
-  { title: 'The busiest month.', note: 'Active on 28 of 30 days. Commit number 1,000 landed on the 1st.', remark: 'Busiest month', shipped: '' },
-  { title: 'The 29-day streak lands.', note: 'A commit every day from 8 September to 6 October.', remark: '29-day streak', shipped: '' },
-  { title: 'A new portfolio.', note: 'Redesigned and merged on 3 November, in the second-busiest month of the year.', remark: 'New portfolio', shipped: '' },
-  { title: `Closing on ${fmt(commits)}.`, note: `Counted through ${throughLabel}, averaging ${decemberPace} commits on every active day.`, remark: 'Final approach', shipped: '' },
+  { title: 'Learning AI agents.', note: 'The year opened with how agents plan and use tools.' },
+  { title: 'Building AI agents.', note: 'Small projects, to put the learning to work.' },
+  { title: 'Learning RAG.', note: 'Built a RAG system to see how it works.' },
+  { title: 'Learning MCP.', note: 'One standard way to connect a model to tools and data.' },
+  { title: 'Portfolio, version three.', note: 'Merged on 2 May.' },
+  { title: 'Small projects, with AI.', note: 'Ideas into working code, faster.' },
+  { title: 'New certificates.', note: 'More learning, now on paper.' },
+  { title: 'Off to Bombay with the team.', note: 'Travelled for onsite work with a client.' },
+  { title: 'Legacy migration.', note: 'Moving older modules to Struts 7 at work.' },
+  { title: 'Secure sign-in.', note: 'OAuth2 and role-based access at work.' },
+  { title: 'POS backend, new portfolio.', note: 'The portfolio was merged on the 3rd. The backend took ten days.' },
+  { title: 'Packed for 2027.', note: 'A full year of learning, and more to come.' },
 ];
 
 export const months = copy.map((c, i) => ({
@@ -48,42 +37,30 @@ export const months = copy.map((c, i) => ({
   name: LONG[i],
   short: LONG[i].slice(0, 3),
   commits: daily[i].reduce((a, b) => a + b, 0),
-  active: daily[i].filter(Boolean).length,
-  days: daily[i],
 }));
 
-export const maxMonth = Math.max(...months.map((m) => m.commits));
-const minMonth = Math.min(...months.map((m) => m.commits));
-/** 0 for the quietest month, 1 for the busiest. Drives type width and stripe thickness. */
-export const load = (m) => (m.commits - minMonth) / (maxMonth - minMonth);
-export const ranking = [...months].sort((a, b) => b.commits - a.commits);
+/** Printed on November's till receipt. */
+export const receipt = ['Sign-in and roles', 'Products and pricing', 'Billing and refunds', 'Stock and suppliers', 'Reports'];
 
-/** Longest run of consecutive days with a commit, as indexes into the year. */
-export const streak = (() => {
-  let best = { start: 0, length: 0 };
-  let run = 0;
-  flat.forEach((n, i) => {
-    run = n ? run + 1 : 0;
-    if (run > best.length) best = { start: i - run + 1, length: run };
-  });
-  return best;
-})();
+export const quiz = {
+  question: 'One team, one flight. Where did August take us?',
+  options: ['Delhi', 'Bombay', 'Dubai', 'Bengaluru'],
+  answer: 'Bombay',
+};
 
-const other = 100 - languages.slice(0, 5).reduce((n, l) => n + l.share, 0);
-export const stack = [...languages.slice(0, 5), { name: 'Everything else', share: Math.round(other * 10) / 10 }];
-export const tools = ['Spring Boot', 'Spring Security', 'Struts\u00a07', 'Oracle', 'Redis', 'Jenkins', 'Docker'];
+const flat = daily.flat();
+export const activeDays = flat.filter(Boolean).length;
+const end = new Date(`${through}T00:00:00Z`);
+export const throughLabel = `${end.getUTCDate()} ${LONG[end.getUTCMonth()]}`;
 
-export const built = [
-  { name: 'Airport Management System', text: 'Modules for airport operations, ground handling and contract management.' },
-  { name: 'Spring Authorization Server', text: 'OAuth2 and OpenID Connect sign-in, with refresh tokens and role-based access.' },
-  { name: 'This portfolio', text: 'Rebuilt in React, with case-study diagrams and a command palette.' },
+/** Longest run of consecutive days with a commit. */
+export const streak = flat.reduce(({ best, run }, n) => ({ run: n ? run + 1 : 0, best: Math.max(best, n ? run + 1 : 0) }), { best: 0, run: 0 }).best;
+
+export const facts = [
+  ['Onsite in', 'Bombay'],
+  ['Built', 'AI agents'],
+  ['Also built', 'POS backend'],
+  ['Learned', 'RAG and MCP'],
+  ['Earned', 'Certificates'],
+  ['Main language', languages[0].name],
 ];
-
-export const challenges = [
-  { name: 'Legacy migration', text: 'Moving older modules to Struts 7 while keeping them backward compatible.' },
-  { name: 'SQL optimisation', text: 'Reworking the Oracle queries behind backend workflows.' },
-  { name: 'Architecture', text: 'One set of REST APIs, serving both web and mobile.' },
-];
-
-export const skills = ['Modern Java', 'Spring Boot', 'Security', 'AI'];
-export const aiStops = ['AI-assisted development', 'Automation', 'AI agents', 'MCP'];
