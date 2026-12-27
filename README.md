@@ -55,6 +55,26 @@ src/
   in pure CSS 3D (no WebGL). It tilts toward the pointer and separates on scroll. Callout positions are
   projected from the same rotations as the plane; see the comment in `HeroStack.css` if you change them.
 
+## Rasheen Wrapped (`/wrapped/2026/`)
+
+A full-screen annual recap, built as a second Vite page with its own styles. The homepage links to it
+from `WrappedTeaser.jsx`.
+
+```
+src/wrapped/story.js     all copy. Fill in months[].shipped and goals here
+src/wrapped/activity.js  commit counts, generated from the private export
+src/wrapped/ribbon.js    the stripes: one path and colour theme per screen
+src/wrapped/slides.jsx   running order, timings, and the ten PDF pages
+```
+
+```bash
+npm run wrapped:data -- path/to/export.json   # refresh activity.js (aggregates only)
+npm run wrapped:export                        # rebuild the PDF, share card and preview image
+```
+
+Run `wrapped:export` after any change to the copy or data; it needs Chrome or Edge installed. Never
+commit the raw export: it holds more detail than the page shows.
+
 ## SEO
 
 `npm run build` runs three steps: the client build, an SSR build of `src/entry-server.jsx`, and

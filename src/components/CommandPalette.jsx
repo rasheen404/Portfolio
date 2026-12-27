@@ -77,6 +77,7 @@ export function CommandPalette() {
     () => [
       ...intents.map((i) => ({ id: `ask-${i.id}`, group: 'Ask', label: i.prompt, icon: 'sparkle', keywords: i.keywords.join(' '), action: 'ask', arg: i.id })),
       ...navItems.map((n) => ({ id: `go-${n.id}`, group: 'Jump to', label: n.label, icon: 'arrowRight', action: 'go', arg: n.id })),
+      { id: 'wrapped', group: 'Jump to', label: 'Wrapped 2026', keywords: 'year recap commits', icon: 'arrowRight', action: 'page', arg: '/wrapped/2026/' },
       { id: 'copy-email', group: 'Actions', label: 'Copy email address', hint: profile.email, icon: 'copy', action: 'copy' },
       { id: 'email', group: 'Actions', label: 'Send an email', icon: 'mail', action: 'email' },
       { id: 'resume', group: 'Actions', label: 'Download résumé (PDF)', icon: 'download', action: 'resume' },
@@ -109,6 +110,8 @@ export function CommandPalette() {
         return setResult({ title: item.arg, text: answer(item.arg) });
       case 'go':
         return goTo(item.arg);
+      case 'page':
+        return window.location.assign(item.arg);
       case 'copy':
         try {
           await navigator.clipboard.writeText(profile.email);
