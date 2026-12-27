@@ -2,7 +2,7 @@
  * Build step 3 of 3 (see "build" in package.json):
  *   1. vite build                     → dist/          (client bundle + index.html)
  *   2. vite build --ssr …             → dist-ssr/      (server render function)
- *   3. node scripts/prerender.mjs     → injects the rendered page, JSON-LD and sitemap
+ *   3. node scripts/prerender.mjs     → injects the rendered pages, JSON-LD and sitemap
  *
  * Result: dist/index.html contains the whole portfolio as real HTML, so search engines and
  * link previews see every heading, paragraph and link without running JavaScript.
@@ -15,7 +15,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const ssrDir = path.join(root, 'dist-ssr');
 
-const { render } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
+const { render, renderWrapped } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
 const content = await import(pathToFileURL(path.join(root, 'src/data/content.js')).href);
 const { SITE_URL, RESUME_URL, profile, projects, education, coreStrengths, skillGroups } = content;
 
@@ -24,10 +24,16 @@ const abs = (p) => new URL(p, SITE_URL).href;
 
 // ---- 1. Prerendered markup ---------------------------------------------------
 const indexPath = path.join(dist, 'index.html');
-let html = await fs.readFile(indexPath, 'utf8');
+const WRAPPED = 'wrapped/2026/';
+const inject = (page, markup) => {
+  if (!page.includes('<div id="root"></div>')) throw new Error('prerender: #root placeholder not found');
+  return page.replace('<div id="root"></div>', () => `<div id="root">${markup}</div>`);
+};
 const appHtml = render();
-if (!html.includes('<div id="root"></div>')) throw new Error('prerender: #root placeholder not found');
-html = html.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
+let html = inject(await fs.readFile(indexPath, 'utf8'), appHtml);
+
+const wrappedPath = path.join(dist, WRAPPED, 'index.html');
+await fs.writeFile(wrappedPath, inject(await fs.readFile(wrappedPath, 'utf8'), renderWrapped()));
 
 // ---- 2. Structured data (schema.org), generated from the same content -----------
 const personId = `${SITE_URL}#person`;
@@ -125,6 +131,12 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>${abs(WRAPPED)}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>
 `;

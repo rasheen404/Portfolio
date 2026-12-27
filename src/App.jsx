@@ -8,6 +8,7 @@ import { Hero } from './components/Hero';
 import { Nav } from './components/Nav';
 import { Projects } from './components/Projects';
 import { Skills } from './components/Skills';
+import { WrappedTeaser } from './components/WrappedTeaser';
 import { usePageEffects } from './hooks/usePageEffects';
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
         <Experience />
         <Projects />
         <Skills />
+        <WrappedTeaser />
         <Contact />
       </main>
       <Footer />
